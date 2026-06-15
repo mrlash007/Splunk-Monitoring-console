@@ -1,0 +1,26 @@
+Set up all instances as required.
+Install splunk. 
+Go to cluster master GUI, set up indexer clustering as master node.
+Insert replication factor and others as requested. Save and exit.Go to all the indexers at GUI, go to settings>> indexer >>clustering
+set them up as peer nodes, insert master URI and other parameters.   
+Configure search head to collect information from the cluster master.
+Settings>>indexer clustering>> enable indexer clustering>> search node>> enter master uri and security key.  
+Restart GUI
+Run search # index=_internal | stats count by host “  this will list how many hosts are communicating with the search head at this time.   
+Internal log of the cluster master resides inside of the indexer at this moment, this is the reason why the cluster master would not be listed. 
+#send Internal logs of search head and cluster manager to the indexer layer 
+Go to the back end of the cluster master and input the script:  cd /opt/splunk/etc/system/local / vi outputs.cont 
+Instert script:  [indexAndForward]Index = false [tcpout]defaultGroup=diamond_clusterForwardedindex.filter.disable = trueindexAndForwarder = false [tcpout:diamond_cluster]server=172.31.28.4:9997, 172.31.19.35:9997,172.31.23.131:9999 exit and save. 
+Restart server. 
+note: IP addresses are private IP address of indexers. 
+This will disable the internal log of the cluster master and send it to the indexer. 
+This will make search of internal log of the cluster master possible from the search head. 
+Repeat this step in the backend of the search head.  
+Configure stand alone instance as licence manager, deployment server and deployer.
+Configure license manager: on the cluster master, search head and indexers, make them slave.
+The license master is the dplyr_dply_server_LicMan server.          
+Set up monitoring console: Click monitoring console >settings> general setup>>Add all indexers, search head and cluster master as peers.  
+Once all the instances has been configured, go back to monitoring console > settings>general setup>distributed>   
+Edit server roles for each of the instances according to their use on the cluster.        
+Click overview to get more insight into the deployments. 
+In the monitoring console, there are so many things that can be explored.. like health check, buckets, index performance, forwarder performance, etc. 
